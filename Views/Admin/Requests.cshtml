@@ -1,0 +1,91 @@
+﻿@model IEnumerable<durjaven.Models.RentalRequest>
+@{
+    ViewData["Title"] = "All Requests";
+}
+
+<div class="page-header">
+    <h2 class="mb-4">All requests</h2>
+</div>
+
+<div class="table-wrapper">
+    <table class="table table-bordered table-hover mb-0">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Comment</th>
+                <th>Status</th>
+                <th>Equipment</th>
+                <th>Change status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var req in Model)
+            {
+                <tr>
+                    <td style="font-weight:500">@req.User?.UserName</td>
+                    <td>@req.StartDate.ToShortDateString()</td>
+                    <td>@req.EndDate.ToShortDateString()</td>
+                    <td style="color:var(--muted)">@req.Comment</td>
+                    <td>
+                        @{
+                            var statusClass = req.Status switch
+                            {
+                                RentalRequest.RentalStatus.Pending => "badge-pending",
+                                RentalRequest.RentalStatus.Approved => "badge-approved",
+                                RentalRequest.RentalStatus.Rejected => "badge-rejected",
+                                _ => "badge-pending"
+                            };
+                            var statusLabel = req.Status switch
+                            {
+                                RentalRequest.RentalStatus.Pending => "Pending",
+                                RentalRequest.RentalStatus.Approved => "Approved",
+                                RentalRequest.RentalStatus.Rejected => "Rejected",
+                                _ => req.Status.ToString()
+                            };
+                        }
+                        <span class="badge-status @statusClass">@statusLabel</span>
+                    </td>
+                    <td>
+                        @foreach (var item in req.RentalRequestItems)
+                        {
+                            <div style="font-size:12.5px;color:var(--muted);line-height:1.8">
+                                <span style="color:var(--text);font-weight:500">
+                                    @item.EquipmentItem?.Name
+                                </span>
+                                &mdash; @item.Quantity
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        <form asp-action="ChangeStatus" method="post" class="d-flex gap-1 flex-wrap">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@req.Id" />
+                            <button type="submit" name="status" value="0"
+                                    class="btn btn-sm btn-warning">
+                                Pending
+                            </button>
+                            <button type="submit" name="status" value="1"
+                                    class="btn btn-sm btn-success">
+                                Approve
+                            </button>
+                            <button type="submit" name="status" value="2"
+                                    class="btn btn-sm btn-danger">
+                                Decline
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center;color:var(--hint);padding:32px 16px">
+                        No requests found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

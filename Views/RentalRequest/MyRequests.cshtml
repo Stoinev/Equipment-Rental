@@ -1,0 +1,94 @@
+﻿@model IEnumerable<durjaven.Models.RentalRequest>
+@{
+    ViewData["Title"] = "My Requests";
+}
+
+<div class="page-header">
+    <h2 class="mb-4">My requests</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New request</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);
+                    padding:48px 24px;text-align:center;color:var(--hint)">
+        <div style="font-size:32px;margin-bottom:12px">📋</div>
+        <div style="font-size:15px;font-weight:500;color:var(--muted);margin-bottom:8px">
+            No requests yet
+        </div>
+        <div style="font-size:13px">
+            Create your first rental request to get started.
+        </div>
+        <a asp-action="Create" class="btn btn-primary mt-4">+ New request</a>
+    </div>
+}
+else
+{
+    <div class="table-wrapper">
+        <table class="table table-bordered table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Start date</th>
+                    <th>End date</th>
+                    <th>Comment</th>
+                    <th>Status</th>
+                    <th>Equipment</th>
+                    <th style="width:90px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model)
+                {
+                    <tr>
+                        <td>@req.StartDate.ToShortDateString()</td>
+                        <td>@req.EndDate.ToShortDateString()</td>
+                        <td style="color:var(--muted)">@req.Comment</td>
+                        <td>
+                            @{
+                                var statusClass = req.Status switch
+                                {
+                                    RentalRequest.RentalStatus.Pending => "badge-pending",
+                                    RentalRequest.RentalStatus.Approved => "badge-approved",
+                                    RentalRequest.RentalStatus.Rejected => "badge-rejected",
+                                    _ => "badge-pending"
+                                };
+                                var statusLabel = req.Status switch
+                                {
+                                    RentalRequest.RentalStatus.Pending => "Pending",
+                                    RentalRequest.RentalStatus.Approved => "Approved",
+                                    RentalRequest.RentalStatus.Rejected => "Rejected",
+                                    _ => req.Status.ToString()
+                                };
+                            }
+                            <span class="badge-status @statusClass">@statusLabel</span>
+                        </td>
+                        <td>
+                            @foreach (var item in req.RentalRequestItems)
+                            {
+                                <div style="font-size:12.5px;color:var(--muted);line-height:1.8">
+                                    <span style="color:var(--text);font-weight:500">
+                                        @item.EquipmentItem?.Name
+                                    </span>
+                                    &mdash; @item.Quantity
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if (req.Status == RentalRequest.RentalStatus.Pending)
+                            {
+                                <form asp-action="Delete" asp-route-id="@req.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this request?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

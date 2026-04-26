@@ -1,0 +1,86 @@
+﻿@model IEnumerable<durjaven.Models.EquipmentItem>
+@{
+    ViewData["Title"] = "Equipment";
+}
+
+<div class="page-header">
+    <h2 class="mb-4">Equipment</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Add equipment</a>
+    }
+</div>
+
+<form method="get" asp-action="Index" class="search-bar">
+    <input type="text" name="search" value="@ViewBag.Search"
+           class="form-control" placeholder="Search by name..." />
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+</form>
+
+<div class="table-wrapper">
+    <table class="table table-bordered table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Quantity</th>
+                <th>Condition</th>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Actions</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight:500">@item.Name</td>
+                    <td style="color:var(--muted)">@item.Description</td>
+                    <td>@item.AvailableQuantity</td>
+                    <td>
+                        @{
+                            var condClass = item.Condition switch
+                            {
+                                EquipmentItem.EquipmentCondition.New => "badge-new",
+                                EquipmentItem.EquipmentCondition.Used => "badge-used",
+                                EquipmentItem.EquipmentCondition.NeedsRepair => "badge-repair",
+                                _ => "badge-used"
+                            };
+                            var condLabel = item.Condition switch
+                            {
+                                EquipmentItem.EquipmentCondition.New => "New",
+                                EquipmentItem.EquipmentCondition.Used => "Used",
+                                EquipmentItem.EquipmentCondition.NeedsRepair => "Needs repair",
+                                _ => item.Condition.ToString()
+                            };
+                        }
+                        <span class="badge-status @condClass">@condLabel</span>
+                    </td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.Id"
+                               class="btn btn-sm btn-warning me-1">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this item?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center;color:var(--hint);padding:32px 16px">
+                        No equipment found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

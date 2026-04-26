@@ -1,0 +1,117 @@
+﻿@model IEnumerable<durjaven.Models.EquipmentItem>
+@{
+    ViewData["Title"] = "New Request";
+}
+
+<div class="page-header">
+    <h2 class="mb-4">New rental request</h2>
+</div>
+
+<form asp-action="Create" method="post">
+
+    <div class="card-form">
+        <div class="row g-3 mb-3">
+            <div class="col-md-3">
+                <label class="form-label">Start date</label>
+                <input type="date" name="startDate" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">End date</label>
+                <input type="date" name="endDate" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Comment / purpose</label>
+                <textarea name="comment" class="form-control" rows="2"
+                          placeholder="Optional..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="mb-3" style="margin-top:8px">Select equipment</h5>
+
+    <div class="table-wrapper">
+        <table class="table table-bordered table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:48px">Select</th>
+                    <th>Name</th>
+                    <th style="width:110px">Available</th>
+                    <th style="width:110px">Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var dict = ViewBag.AvailableDict as Dictionary<int, int>
+                    ?? new Dictionary<int, int>();
+                }
+                @foreach (var item in Model)
+                {
+                    int realAvailable = item.AvailableQuantity
+                    - (dict.ContainsKey(item.Id) ? dict[item.Id] : 0);
+
+                    <tr>
+                        <td style="text-align:center;vertical-align:middle">
+                            <input type="checkbox" name="equipmentIds"
+                                   value="@item.Id"
+                                   class="form-check-input equipment-check" />
+                        </td>
+                        <td style="font-weight:500;vertical-align:middle">@item.Name</td>
+                        <td style="vertical-align:middle">
+                            @if (realAvailable <= 0)
+                            {
+                                <span style="color:var(--hint);font-size:12px">Out of stock</span>
+                            }
+                            else
+                            {
+                                @realAvailable
+                            }
+                        </td>
+                        <td style="vertical-align:middle">
+                            <input type="number" name="quantities"
+                                   value="1" min="1" max="@realAvailable"
+                                   class="form-control form-control-sm"
+                                   style="width:80px"
+                                   @(realAvailable <= 0 ? "disabled" : "") />
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4"
+                            style="text-align:center;color:var(--hint);padding:32px 16px">
+                            No equipment available.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Submit request</button>
+        <a asp-controller="Equipment" asp-action="Index"
+           class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Disable quantity inputs for unchecked rows on load and on change
+        document.querySelectorAll('.equipment-check').forEach(function (checkbox) {
+            var row = checkbox.closest('tr');
+            var qtyInput = row.querySelector('input[type="number"]');
+
+            // Respect "out of stock" — don't enable those at all
+            if (qtyInput && !qtyInput.hasAttribute('disabled') || qtyInput.max > 0) {
+                qtyInput.disabled = !checkbox.checked;
+            }
+
+            checkbox.addEventListener('change', function () {
+                if (qtyInput && qtyInput.max > 0) {
+                    qtyInput.disabled = !this.checked;
+                }
+            });
+        });
+    </script>
+}

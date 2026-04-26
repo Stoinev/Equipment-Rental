@@ -1,0 +1,52 @@
+﻿@model IEnumerable<durjaven.Areas.Identity.Data.siteUser>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="page-header">
+    <h2 class="mb-4">Users</h2>
+    <a asp-action="CreateUser" class="btn btn-primary">+ Add user</a>
+</div>
+
+<div class="table-wrapper">
+    <table class="table table-bordered table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>First name</th>
+                <th>Last name</th>
+                <th>Email</th>
+                <th style="width:140px">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td style="font-weight:500">@user.UserName</td>
+                    <td>@user.FirstName</td>
+                    <td>@user.LastName</td>
+                    <td style="color:var(--muted)">@user.Email</td>
+                    <td>
+                        <a asp-action="EditUser" asp-route-id="@user.Id"
+                           class="btn btn-sm btn-warning me-1">Edit</a>
+                        <form asp-action="DeleteUser" asp-route-id="@user.Id"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this user?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center;color:var(--hint);padding:32px 16px">
+                        No users found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

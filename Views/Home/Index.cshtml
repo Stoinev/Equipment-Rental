@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <h2 class="mb-4">Dashboard</h2>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>Users</h5>
+                <h2>@ViewBag.UserCount</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>Equipment</h5>
+                <h2>@ViewBag.EquipmentCount</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>Requests</h5>
+                <h2>@ViewBag.RequestCount</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>Pending</h5>
+                <h2>@ViewBag.PendingCount</h2>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <h2>Welcome to Equipment Rental</h2>
+}
